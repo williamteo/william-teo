@@ -1,0 +1,104 @@
+/* Loops figure style for william-teo.com.
+   Lora italic names, Open Sans numbers, ink on white;
+   ochre for reinforcing loops, the site's teal for balancing loops. */
+
+@font-face { font-family: 'Loops Lora'; font-style: italic; font-weight: 400; font-display: swap;
+  src: url('../fonts/lora/lora-v12-latin-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Loops Lora'; font-style: italic; font-weight: 700; font-display: swap;
+  src: url('../fonts/lora/lora-v12-latin-700italic.woff2') format('woff2'); }
+@font-face { font-family: 'Loops Lora'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('../fonts/lora/lora-v12-latin-regular.woff2') format('woff2'); }
+@font-face { font-family: 'Loops Lora'; font-style: normal; font-weight: 700; font-display: swap;
+  src: url('../fonts/lora/lora-v12-latin-700.woff2') format('woff2'); }
+@font-face { font-family: 'Loops Sans'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('../fonts/open-sans/open-sans-v15-latin-regular.woff2') format('woff2'); }
+@font-face { font-family: 'Loops Sans'; font-style: normal; font-weight: 600; font-display: swap;
+  src: url('../fonts/open-sans/open-sans-v15-latin-600.woff2') format('woff2'); }
+
+.lp-figure {
+  --lp-ink: #3a3a3a;
+  --lp-soft: #6b6b6b;
+  --lp-grey: #9a9a96;
+  --lp-rule: #e6e6e1;
+  --lp-r: #b7791f;
+  --lp-b: #0085a1;
+  --lp-serif: 'Loops Lora', Lora, Georgia, serif;
+  --lp-sans: 'Loops Sans', 'Open Sans', 'Helvetica Neue', Arial, sans-serif;
+  color: var(--lp-ink);
+  font-family: var(--lp-sans);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.lp-diagram-wrap { overflow-x: auto; }
+.lp-diagram { display: block; width: 100%; height: auto; margin: 0 auto; touch-action: none; }
+.lp-chart-wrap { margin-top: 10px; }
+.lp-chart { display: block; max-width: 100%; height: auto; outline: none; cursor: crosshair; }
+.lp-chart:focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--lp-b); border-radius: 2px; }
+
+.lp-readout {
+  margin: 6px 0 0;
+  min-height: 1.5em;
+  font-family: var(--lp-serif);
+  font-size: 15px;
+  color: var(--lp-soft);
+}
+.lp-loopname { font-style: italic; font-weight: 700; }
+.lp-loopname.lp-R { color: var(--lp-r); }
+.lp-loopname.lp-B { color: var(--lp-b); }
+
+.lp-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 6px 28px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--lp-rule);
+}
+.lp-controls:empty { display: none; }
+.lp-knob { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; align-items: center; margin: 0; font-weight: 400; }
+.lp-knob-name { font-family: var(--lp-serif); font-style: italic; font-size: 14.5px; }
+.lp-knob output { grid-column: 2; grid-row: 1; font-size: 12.5px; color: var(--lp-soft); font-variant-numeric: tabular-nums; }
+.lp-knob input { grid-column: 1 / 3; grid-row: 2; width: 100%; margin: 2px 0 4px; }
+.lp-reset {
+  justify-self: start; align-self: end;
+  margin: 0 0 6px; padding: 3px 10px;
+  border: 1px solid #ccc; border-radius: 3px; background: #fff;
+  font: 12.5px var(--lp-sans); color: var(--lp-soft); cursor: pointer;
+}
+.lp-reset:hover { border-color: var(--lp-b); color: var(--lp-ink); }
+
+.lp-figure input[type=range] { -webkit-appearance: none; appearance: none; height: 18px; background: transparent; cursor: pointer; }
+.lp-figure input[type=range]::-webkit-slider-runnable-track { height: 2px; background: #d6d6d0; }
+.lp-figure input[type=range]::-moz-range-track { height: 2px; background: #d6d6d0; }
+.lp-figure input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 13px; height: 13px; margin-top: -5.5px;
+  border-radius: 50%; background: #fff; border: 1.6px solid var(--lp-ink);
+}
+.lp-figure input[type=range]::-moz-range-thumb { width: 11px; height: 11px; border-radius: 50%; background: #fff; border: 1.6px solid var(--lp-ink); }
+.lp-figure input[type=range]:focus-visible { outline: 2px solid var(--lp-b); outline-offset: 2px; }
+
+.lp-errors:empty { display: none; }
+.lp-errors { margin-top: 10px; padding: 8px 12px; border-left: 3px solid #cf222e; background: #fff5f4; font-size: 13.5px; }
+.lp-errors p { margin: 0.15em 0; }
+.lp-has-errors .lp-diagram, .lp-has-errors .lp-chart-wrap { opacity: 0.35; }
+
+.lp-node, .lp-loopmark { cursor: default; }
+.lp-figure[data-editable] .lp-node, .lp-figure[data-editable] .lp-loopmark { cursor: grab; }
+.lp-diagram.is-dragging, .lp-diagram.is-dragging * { cursor: grabbing; }
+
+.lp-open {
+  display: inline-block; margin-top: 8px;
+  font-size: 13px; color: var(--lp-soft); text-decoration: none; border-bottom: 1px solid var(--lp-rule);
+}
+.lp-open:hover { color: var(--lp-b); border-color: var(--lp-b); text-decoration: none; }
+
+/* in blog posts */
+figure.lp-embed { margin: 2em 0 2.2em; }
+figure.lp-embed figcaption {
+  margin-top: 10px;
+  font-family: 'Open Sans', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px; line-height: 1.55; color: #6b6b6b;
+}
+figure.lp-embed noscript p { font-size: 14px; color: #808080; }
+
+@media (prefers-reduced-motion: reduce) { .lp-figure * { transition: none !important; } }

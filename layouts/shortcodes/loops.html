@@ -1,0 +1,33 @@
+{{- /*
+  A Loops figure: stock-and-flow / causal-loop diagram, simulation chart,
+  loop-dominance ribbon and sliders. Build the model at /loops/.
+
+  Inline:
+    {{< loops caption="The credibility loop." >}}
+    title ...
+    stock ...
+    {{< /loops >}}
+
+  From a file in the page bundle:
+    {{< loops src="credibility.loops" caption="..." controls="false" >}}
+*/ -}}
+{{- $text := trim .Inner "\n" -}}
+{{- with .Get "src" -}}
+  {{- $path := path.Join "content" $.Page.File.Dir . -}}
+  {{- if fileExists $path -}}{{- $text = readFile $path -}}{{- else -}}{{- errorf "loops shortcode: %s not found (looked in %s)" . $path -}}{{- end -}}
+{{- end -}}
+{{- if not ($.Page.Store.Get "loopsAssets") -}}
+{{- $.Page.Store.Set "loopsAssets" true }}
+<link rel="stylesheet" href="{{ "loops/loops.css" | relURL }}">
+<script src="{{ "loops/loops-engine.js" | relURL }}" defer></script>
+<script src="{{ "loops/loops-render.js" | relURL }}" defer></script>
+{{- end }}
+<figure class="lp-embed" data-controls="{{ .Get "controls" | default "true" }}" data-app="{{ "loops/" | relURL }}">
+<script type="text/x-loops">
+{{ replace $text "</script" "<\\/script" | safeHTML }}
+</script>
+<noscript><p>This figure is an interactive model and needs JavaScript.</p></noscript>
+{{- with .Get "caption" }}
+<figcaption>{{ . | markdownify }}</figcaption>
+{{- end }}
+</figure>

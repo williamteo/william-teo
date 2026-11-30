@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loops: sketch a system and see which loop drives it</title>
+<meta name="description" content="Write a system as stocks, flows and feedback loops, simulate it, and see which loop is driving the behaviour at each moment. By William Teo.">
+<link rel="stylesheet" href="loops.css">
+<style>
+  :root {
+    --ink: #3a3a3a; --soft: #6b6b6b; --grey: #9a9a96; --rule: #e6e6e1; --wash: #fafaf8;
+    --teal: #0085a1; --blue: #008AFF;
+    --serif: 'Loops Lora', Lora, Georgia, serif;
+    --sans: 'Loops Sans', 'Open Sans', 'Helvetica Neue', Arial, sans-serif;
+    --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: var(--ink); font: 15px/1.55 var(--sans); }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { color: var(--teal); text-decoration: underline; }
+
+  header.top {
+    display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap;
+    padding: 22px 28px 14px; border-bottom: 1px solid var(--rule);
+  }
+  header.top h1 { margin: 0; font: italic 700 30px/1 var(--serif); letter-spacing: -0.01em; }
+  header.top p { margin: 0; flex: 1 1 320px; font: 15.5px/1.4 var(--serif); color: var(--soft); }
+  header.top .home { font-size: 13.5px; color: var(--soft); }
+  header.top .home:hover { color: var(--teal); }
+
+  .bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 10px 28px; border-bottom: 1px solid var(--rule);
+  }
+  .bar label { font-size: 13.5px; color: var(--soft); }
+  .bar select, .bar button {
+    font: 13.5px var(--sans); color: var(--ink);
+    padding: 4px 11px; border: 1px solid #ccc; border-radius: 3px; background: #fff; cursor: pointer;
+  }
+  .bar select:hover, .bar button:hover { border-color: var(--teal); }
+  .bar select:focus-visible, .bar button:focus-visible, textarea:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+  .bar .sep { width: 1px; height: 20px; background: var(--rule); margin: 0 4px; }
+  .bar .primary { border-color: var(--ink); }
+
+  main { display: grid; grid-template-columns: minmax(330px, 0.85fr) 1.6fr; min-height: calc(100vh - 120px); }
+  .editor { border-right: 1px solid var(--rule); display: flex; flex-direction: column; min-width: 0; }
+  .code { position: relative; flex: 1; display: flex; min-height: 420px; background: var(--wash); }
+  .gutter {
+    padding: 14px 8px 14px 14px; text-align: right; color: #b9b9b3; user-select: none;
+    font: 12.5px/1.6 var(--mono); white-space: pre; overflow: hidden;
+  }
+  .gutter .bad { color: #cf222e; font-weight: 600; }
+  textarea#src {
+    flex: 1; border: 0; resize: none; padding: 14px 14px 14px 6px; margin: 0;
+    background: transparent; color: var(--ink); font: 12.5px/1.6 var(--mono);
+    white-space: pre; overflow: auto; tab-size: 2;
+  }
+  details.ref { border-top: 1px solid var(--rule); padding: 10px 16px 14px; font-size: 13.5px; }
+  details.ref summary { cursor: pointer; color: var(--soft); }
+  details.ref pre { margin: 10px 0 0; font: 11.5px/1.55 var(--mono); white-space: pre-wrap; color: var(--soft); }
+
+  .stage { padding: 22px 30px 40px; min-width: 0; }
+  .stage h2 { margin: 0 0 4px; font: italic 700 21px/1.3 var(--serif); }
+  .stage .loops-list { margin: 18px 0 0; padding: 12px 0 0; border-top: 1px solid var(--rule); font-size: 13.5px; color: var(--soft); }
+  .stage .loops-list li { margin: 2px 0; list-style: none; }
+  .stage .loops-list ul { padding: 0; margin: 4px 0 0; }
+  .stage .loops-list b { font: italic 700 14px var(--serif); }
+  .stage .loops-list .R b { color: #b7791f; } .stage .loops-list .B b { color: var(--teal); }
+
+  dialog { border: 1px solid #ccc; border-radius: 4px; padding: 20px 22px; max-width: 560px; width: calc(100% - 40px); color: var(--ink); }
+  dialog::backdrop { background: rgba(255,255,255,0.75); }
+  dialog h3 { margin: 0 0 6px; font: italic 700 19px var(--serif); }
+  dialog p { margin: 0 0 10px; font-size: 14px; color: var(--soft); }
+  dialog textarea { width: 100%; min-height: 120px; padding: 8px 10px; font: 14px/1.5 var(--serif); border: 1px solid #ccc; border-radius: 3px; }
+  dialog .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  dialog button { font: 13.5px var(--sans); padding: 5px 12px; border: 1px solid #ccc; border-radius: 3px; background: #fff; cursor: pointer; }
+  dialog button.primary { border-color: var(--ink); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px);
+    padding: 8px 16px; background: var(--ink); color: #fff; border-radius: 3px; font-size: 13.5px;
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+    .stage { order: -1; }
+    .editor { border-right: 0; border-bottom: 1px solid var(--rule); }
+    .code { min-height: 300px; max-height: 50vh; }
+    .stage { padding: 18px 16px 32px; }
+    header.top, .bar { padding-left: 16px; padding-right: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Loops</h1>
+  <p>Write a system as stocks, flows and feedback, run it, and see which loop is driving it at each moment.</p>
+  <a class="home" href="/">From William's Desk</a>
+</header>
+
+<div class="bar" role="toolbar" aria-label="Model actions">
+  <label for="example">Example</label>
+  <select id="example"></select>
+  <button type="button" id="new">New model</button>
+  <span class="sep" aria-hidden="true"></span>
+  <button type="button" id="tidy" title="Forget the saved positions and lay the diagram out again">Lay out again</button>
+  <button type="button" id="claude">Draft with Claude</button>
+  <span class="sep" aria-hidden="true"></span>
+  <button type="button" id="share">Copy share link</button>
+  <button type="button" id="post" class="primary">Copy for a post</button>
+  <button type="button" id="svg">Download SVG</button>
+  <button type="button" id="png">Download PNG</button>
+</div>
+
+<main>
+  <section class="editor" aria-label="Model text">
+    <div class="code">
+      <div class="gutter" id="gutter" aria-hidden="true"></div>
+      <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Model text"></textarea>
+    </div>
+    <details class="ref">
+      <summary>How to write a model</summary>
+      <pre id="ref"></pre>
+    </details>
+  </section>
+  <section class="stage" aria-label="Diagram and simulation">
+    <h2 id="title"></h2>
+    <div id="fig" data-editable></div>
+    <div class="loops-list" id="loops"></div>
+  </section>
+</main>
+
+<dialog id="draft">
+  <h3>Draft a model with Claude</h3>
+  <p>Describe the system in a few sentences: what accumulates, what drives the flows, and what you suspect feeds back. Copy the prompt, paste it into Claude, then paste the model it writes into the editor.</p>
+  <textarea id="describe" placeholder="A lab's credibility grows with each finished project and fades if nothing new comes out. Credibility brings in partners after a delay, but the team can only run so many projects at once."></textarea>
+  <div class="row">
+    <button type="button" id="cancel">Cancel</button>
+    <button type="button" id="copyprompt" class="primary">Copy prompt</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="loops-engine.js"></script>
+<script src="loops-render.js"></script>
+<script src="examples.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
